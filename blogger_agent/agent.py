@@ -5,12 +5,17 @@ import datetime
 
 from dotenv import load_dotenv
 from google.adk.agents import Agent, LoopAgent
+from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools import agent_tool
 
 # env config
 load_dotenv()
 
-MODEL = os.getenv("MODEL", "gemini-flash-latest")
+MODEL = LiteLlm(
+    model="openrouter/deepseek/deepseek-chat-v3-0324",
+    max_tokens=2048,
+    temperature=0.7,
+)
 
 # Sub-Agent:: Planner
 blog_planner = Agent(
@@ -44,7 +49,6 @@ Otherwise respond exactly "retry" and list missing pieces.
 
 robust_blog_planner = LoopAgent(
     name="robust_blog_planner",
-    model=MODEL,
     description="A robust blog planner that ensures the outline meets the required structure",
     sub_agents=[blog_planner, OutlineValidationChecker()],
     max_iterations=3,
@@ -85,7 +89,6 @@ If passes, respond "ok". Else respond "retry" with the specific fixes.
 
 robust_blog_writer = LoopAgent(
     name="robust_blog_writer",
-    model=MODEL,
     description="A robust blog writer that ensures the blog post meets the required structure",
     sub_agents=[blog_writer, BlogPostValidationChecker()],
     max_iterations=3,
