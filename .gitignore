@@ -1,0 +1,10 @@
+.venv/
+venv
+
+.env/
+.env
+
+.adk/
+adk
+
+ai-agents.code-workspace
